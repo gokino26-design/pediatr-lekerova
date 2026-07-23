@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Растём вместе — карта прививок и развития ребёнка</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500;700&display=swap');
+
+  :root{
+    --bg: #EAF2FF;
+    --card: #FFFFFF;
+    --ink: #3A2E5C;
+    --ink-soft: #6B5F91;
+    --coral: #FF6F91;
+    --yellow: #FFC93C;
+    --green: #34C77B;
+    --sky: #4EA8DE;
+    --border: #E3E9FA;
+    --shadow-sm: 0 2px 8px rgba(58,46,92,0.06);
+    --shadow-md: 0 6px 20px rgba(58,46,92,0.08);
+    --shadow-lg: 0 10px 28px rgba(58,46,92,0.12);
+  }
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Nunito', 'Helvetica Neue', Arial, sans-serif;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before{
+    content:"";
+    position: fixed; inset:0; z-index:0; pointer-events:none;
+    opacity:0.10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='none' stroke='%234EA8DE' stroke-width='3'%3E%3Cpath d='M40 40 C20 10,0 30,10 50 C20 65,35 55,40 40 C45 55,60 65,70 50 C80 30,60 10,40 40Z'/%3E%3Cline x1='40' y1='40' x2='40' y2='58' stroke='%23FF6F91'/%3E%3C/g%3E%3Cg fill='none' stroke='%23FFC93C' stroke-width='3' transform='translate(100,90)'%3E%3Cpath d='M20 20 C10 5,0 15,5 25 C10 33,17 27,20 20 C23 27,30 33,35 25 C40 15,30 5,20 20Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 220px 220px;
+  }
+  .wrap{ position:relative; z-index:1; max-width: 780px; margin:0 auto; padding: 32px 16px 80px; }
+
+  h1,h2,.display{ font-family:'Baloo 2', 'Nunito', sans-serif; }
+  h1{ font-size: 30px; font-weight:800; margin:0 0 4px; color: var(--ink); letter-spacing:-0.01em; }
+  .eyebrow{ font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.14em; color: var(--ink-soft); margin-bottom:6px; }
+
+  .card{ background: var(--card); border:1px solid var(--border); border-radius: 20px; padding: 18px 22px; box-shadow: var(--shadow-sm); margin-bottom:16px; transition: box-shadow .15s ease; }
+  .card.dashed{ border: 2px dashed #C9D3F5; text-align:center; color: var(--ink-soft); padding:28px 20px; box-shadow:none; }
+
+  button, .btn{ cursor:pointer; font-family:'Nunito', sans-serif; font-weight:800; border:none; border-radius: 14px; transition: transform .07s ease, box-shadow .15s ease, filter .15s ease; }
+  button:active, .btn:active{ transform: translateY(1px) scale(0.98); }
+  button:hover, .btn:hover{ filter: brightness(1.04); }
+  .btn-primary{ background: var(--coral); color:#fff; padding: 12px 20px; font-size:15px; box-shadow: 0 4px 0 #D9506E; }
+  .btn-secondary{ background:#fff; color: var(--ink); border:2px solid var(--border); padding:10px 16px; font-size:14px; }
+  .btn-secondary:hover{ border-color: var(--coral); }
+  .btn-kaspi{ background: var(--green); color:#fff; padding: 13px 22px; font-size:15px; box-shadow: 0 4px 0 #219C5B; display:inline-flex; align-items:center; gap:8px; text-decoration:none; }
+
+  .tabs{ display:flex; gap:6px; flex-wrap:wrap; background:#fff; border:1px solid var(--border); border-radius:18px; padding:6px; margin-bottom:18px; box-shadow: var(--shadow-sm); }
+  .tab{ flex:1 1 auto; padding:11px 8px; font-size:13px; font-weight:700; border-radius:13px; background:transparent; color:var(--ink-soft); text-align:center; cursor:pointer; transition: background .15s ease, color .15s ease; white-space:nowrap; }
+  .tab:hover{ background:#F5F3FE; }
+  .tab.active{ background: var(--ink); color:#fff; box-shadow: var(--shadow-sm); }
+  .tab.active:hover{ background: var(--ink); }
+  #appBody > div[id^="tab-"]{ animation: fadeIn .25s ease; }
+  @keyframes fadeIn{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:translateY(0); } }
+
+  input[type=date], input[type=number], input[type=text]{ font-family:'IBM Plex Mono', monospace; padding:10px 12px; border:2px solid var(--border); border-radius:10px; font-size:14px; background:#FBFCFF; transition: border-color .15s ease; }
+  input:focus{ outline:none; border-color: var(--sky); }
+
+  .badge{ font-size:11px; font-weight:800; padding:4px 11px; border-radius:20px; font-family:'IBM Plex Mono', monospace; display:inline-block; }
+  .row{ display:flex; align-items:center; gap:12px; padding:13px 14px; border-top:1px solid #F0F3FF; transition: background .15s ease; }
+  .row:first-child{ border-top:none; }
+  .row:hover{ background:#FBFAFF; }
+  .child-pill{ display:flex; align-items:center; gap:8px; padding:7px 14px 7px 7px; border-radius:24px; background:#fff; border:2px solid var(--border); cursor:pointer; transition: border-color .15s ease, box-shadow .15s ease; }
+  .child-pill:hover{ border-color:#D8CDF0; }
+  .child-pill.active{ border-color: var(--coral); box-shadow: var(--shadow-sm); }
+  .avatar{ width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:12px; font-family:'Baloo 2', sans-serif; flex-shrink:0; }
+
+  .locked{ position:relative; filter: blur(3px) saturate(0.7); pointer-events:none; user-select:none; }
+  .lock-overlay{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; padding:20px; z-index:2; }
+  .lock-wrap{ position:relative; }
+
+  .paywall-box{ background: linear-gradient(135deg,#FFF6E5,#FFE9F0); border:2px solid var(--yellow); border-radius:22px; padding:26px 22px; text-align:center; box-shadow: var(--shadow-md); }
+  small.hint{ color: var(--ink-soft); font-size:12px; line-height:1.6; display:block; margin-top:8px; }
+  a{ color: var(--sky); }
+  ::selection{ background: #FFD9E2; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">РАСТЁМ ВМЕСТЕ · ПАПКА ЗДОРОВЬЯ СЕМЬИ</div>
+  <h1>Карта прививок и развития ребёнка</h1>
+  <p style="color:var(--ink-soft); margin:6px 0 14px; font-size:14.5px; line-height:1.5;">Бесплатно: график прививок по возрасту. Разовая проверка роста и веса по нормам ВОЗ — по запросу.</p>
+  <div style="display:inline-flex; align-items:center; gap:8px; background:#fff; border:1.5px solid var(--green); border-radius:999px; padding:7px 16px 7px 8px; margin-bottom:20px; box-shadow:0 3px 10px rgba(52,199,123,0.14);">
+    <span style="width:26px; height:26px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; font-size:14px;">💚</span>
+    <span style="font-size:13.5px; font-weight:800; color:var(--ink);">Проверка роста и веса — 990 ₸ разово</span>
+  </div>
+
+  <div id="childSwitcher" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;"></div>
+  <div id="addChildForm" class="card" style="display:none;">
+    <div style="font-weight:800; margin-bottom:10px;">Новый ребёнок</div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+      <div><div style="font-size:11px; color:var(--ink-soft); margin-bottom:4px;">Имя</div><input id="newName" type="text" placeholder="Например, Соня" style="width:140px;"></div>
+      <div><div style="font-size:11px; color:var(--ink-soft); margin-bottom:4px;">Дата рождения</div><input id="newBirth" type="date"></div>
+      <div>
+        <div style="font-size:11px; color:var(--ink-soft); margin-bottom:4px;">Пол</div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-secondary" id="sexBoyBtn" onclick="setDraftSex('boy')">Мальчик</button>
+          <button class="btn-secondary" id="sexGirlBtn" onclick="setDraftSex('girl')">Девочка</button>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="saveNewChild()">Сохранить</button>
+    </div>
+  </div>
+  <button class="btn-secondary" onclick="toggleAddChild()" style="margin-bottom:16px;">+ Добавить ребёнка</button>
+
+  <div id="noChildMsg" class="card dashed" style="display:none;">Добавьте первого ребёнка, чтобы начать вести карту.</div>
+
+  <div id="appBody" style="display:none;">
+    <div class="tabs">
+      <div class="tab active" data-tab="calendar" onclick="setTab('calendar')">📅 Календарь</div>
+      <div class="tab" data-tab="reactions" onclick="setTab('reactions')">🌡️ После прививки</div>
+      <div class="tab" data-tab="growth" onclick="setTab('growth')">📏 Рост и вес</div>
+    </div>
+
+    <div id="tab-calendar">
+      <div class="card" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <span id="calChildName" style="font-weight:800;"></span>
+        <span id="calAge" class="badge" style="background:#EAF2FF; color:var(--sky);"></span>
+        <span class="badge" style="background:#E5F9EE; color:var(--green);">бесплатно</span>
+      </div>
+      <div class="card" style="background:#F0EEFC; border-color:#DCD4F5; font-size:12.5px; color:var(--ink-soft); line-height:1.5;">
+        Слева от каждой прививки — поле даты. Если прививка уже сделана, впишите туда её реальную дату — статус станет «Сделано». Если ещё нет, справа показан плановый срок, рассчитанный от даты рождения.
+      </div>
+      <div id="calendarList"></div>
+      <small class="hint">Расчёт по срокам обязательных профилактических прививок, утверждённым Постановлением Правительства РК от 24.09.2020 №612 (с изменениями от 20.02.2024 №102), с учётом Санитарных правил, утверждённых приказом Министра здравоохранения РК от 21.09.2023 №150. Не заменяет консультацию педиатра.</small>
+    </div>
+
+    <div id="tab-reactions" style="display:none;">
+      <div class="card" style="background:#FFEBEF; border-color:#FFB9C7;"><b>При тяжёлой аллергии или судорогах — сразу звоните в скорую.</b></div>
+      <div id="reactionsList"></div>
+    </div>
+
+    <div id="tab-growth" style="display:none;">
+      <div id="growthPaywall" class="paywall-box" style="display:none;">
+        <div style="font-size:17px; font-weight:800;">Разовая проверка роста и веса по нормам ВОЗ</div>
+        <p style="color:var(--ink-soft); font-size:13.5px; max-width:420px; margin:8px auto 14px;">
+          Z-score (SDS) и оценка «в норме / ниже / выше» — одна проверка на один оплаченный код. Хотите проверить снова в следующем месяце — оплата и код нужны заново.
+        </p>
+        <div style="position:relative; background:#fff; border-radius:16px; padding:14px 10px 10px; margin:16px 0; box-shadow: var(--shadow-sm);">
+          <div style="position:absolute; top:10px; right:14px; background:var(--yellow); color:#5C4400; font-size:10.5px; font-weight:800; padding:3px 10px; border-radius:20px; letter-spacing:.04em; transform:rotate(3deg);">ПРИМЕР</div>
+          <div style="font-size:11.5px; color:var(--ink-soft); font-weight:700; text-align:left; padding:0 8px 6px;">Так будет выглядеть график — коридор по возрасту с кривыми ВОЗ:</div>
+          <svg width="100%" height="160" viewBox="0 0 700 160" style="display:block;">
+            <path d="M40 140 C 200 120, 400 60, 660 20" fill="none" stroke="#3A2E5C" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.75"/>
+            <path d="M40 132 C 200 116, 400 76, 660 42" fill="none" stroke="#D9503F" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.75"/>
+            <path d="M40 124 C 200 112, 400 90, 660 64" fill="none" stroke="#DB8B36" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.75"/>
+            <path d="M40 116 C 200 108, 400 100, 660 86" fill="none" stroke="#34C77B" stroke-width="2.2"/>
+            <path d="M40 108 C 200 104, 400 108, 660 106" fill="none" stroke="#DB8B36" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.75"/>
+            <path d="M40 100 C 200 100, 400 116, 660 126" fill="none" stroke="#D9503F" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.75"/>
+            <path d="M40 92 C 200 96, 400 126, 660 144" fill="none" stroke="#3A2E5C" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.75"/>
+            <circle cx="430" cy="88" r="6" fill="#fff" stroke="#FF6F91" stroke-width="3"/>
+            <text x="430" y="76" font-size="11" fill="#D9506E" font-weight="800" text-anchor="middle" font-family="Nunito">ваш ребёнок</text>
+          </svg>
+          <div style="font-size:11px; color:#B7A9D6; text-align:left; padding:4px 8px 0;">Кривые условные — ваш график построится по реальным нормам ВОЗ и данным ребёнка сразу после оплаты.</div>
+        </div>
+
+        <div style="background:#fff; border:2px solid var(--green); border-radius:16px; padding:16px 20px; display:inline-block; margin-bottom:6px;">
+          <div style="font-size:13px; color:var(--ink-soft); margin-bottom:4px;">Перевод на Kaspi по номеру телефона</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:20px; font-weight:700; color:var(--ink);">+7 708 263 0369</div>
+          <div style="font-size:15px; font-weight:800; color:#219C5B; margin-top:4px;">990 ₸ / разовая проверка</div>
+        </div>
+        <div style="margin-top:14px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <input type="text" id="accessCodeInput" placeholder="Код доступа после оплаты">
+          <button class="btn-primary" onclick="tryUnlock()">Активировать</button>
+        </div>
+        <div id="unlockMsg" style="font-size:12.5px; margin-top:8px;"></div>
+        <small class="hint">Переведите 990 ₸ на Kaspi по номеру +7 708 263 0369, сфотографируйте чек и пришлите его в директ Instagram — в ответ вам пришлют персональный код на одну проверку. Код действует один раз и только на этом устройстве.</small>
+      </div>
+
+      <div id="growthContent" style="display:none;">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span class="badge" style="background:#E5F9EE; color:var(--green);">Доступна одна проверка — внесите измерение ниже</span>
+        </div>
+        <div class="card">
+          <div style="font-weight:800; margin-bottom:10px;">Добавить измерение</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+            <div><div style="font-size:11px; color:var(--ink-soft); margin-bottom:4px;">Дата</div><input type="date" id="gDate"></div>
+            <div><div style="font-size:11px; color:var(--ink-soft); margin-bottom:4px;">Вес, кг</div><input type="number" step="0.1" id="gWeight" style="width:90px;"></div>
+            <div><div style="font-size:11px; color:var(--ink-soft); margin-bottom:4px;">Рост, см</div><input type="number" step="0.1" id="gHeight" style="width:90px;"></div>
+            <button class="btn-primary" onclick="addGrowth()">Добавить</button>
+          </div>
+        </div>
+        <div class="card" style="padding:16px 10px;">
+          <div style="font-size:12.5px; font-weight:800; color:var(--ink-soft); padding:0 8px 4px;">ВЕС ПО ВОЗРАСТУ (кг)</div>
+          <svg id="chartWeight" width="100%" height="230" viewBox="0 0 700 230" style="overflow:visible;"></svg>
+        </div>
+        <div class="card" style="padding:16px 10px;">
+          <div style="font-size:12.5px; font-weight:800; color:var(--ink-soft); padding:0 8px 4px;">РОСТ ПО ВОЗРАСТУ (см)</div>
+          <svg id="chartHeight" width="100%" height="230" viewBox="0 0 700 230" style="overflow:visible;"></svg>
+        </div>
+        <div class="card" id="growthList" style="padding:0;"></div>
+        <small class="hint">Коридоры построены по стандартам ВОЗ (WHO Child Growth Standards): линии соответствуют SDS (Z-score) −3, −2, −1, 0, +1, +2, +3. Точка ребёнка нанесена на кривые того же возраста. Итоговую оценку делает педиатр на очном приёме.</small>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center; margin-top:26px; font-size:12px; color:var(--ink-soft);">
+    Растём вместе · вопросы — в директ Instagram · <a href="#" onclick="toggleOferta();return false;" style="color:var(--sky); font-weight:700;">Публичная оферта</a>
+  </div>
+
+  <div id="ofertaSection" class="card" style="display:none; margin-top:16px; text-align:left; font-size:13px; line-height:1.6; color:#4B4270;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div style="font-weight:800; font-size:16px;" class="display">Публичная оферта</div>
+      <button onclick="toggleOferta()" style="background:none;border:none;color:#B7A9D6;font-size:18px;">✕</button>
+    </div>
+    <p><b>на оказание информационных услуг сервиса «Растём вместе»</b></p>
+
+    <p><b>1. Общие положения</b><br>
+    1.1. Настоящий документ является публичной офертой [ФИО / ИП, ИИН/БИН] (далее — «Исполнитель») и содержит условия предоставления доступа к платным разделам интернет-сервиса «Растём вместе» (далее — «Сервис»).<br>
+    1.2. Оплата означает полное и безоговорочное согласие пользователя (далее — «Клиент») с условиями настоящей оферты (акцепт).</p>
+
+    <p><b>2. Предмет оферты</b><br>
+    2.1. Исполнитель предоставляет Клиенту доступ к платному функционалу Сервиса (разовая проверка роста и веса ребёнка по стандартам ВОЗ).<br>
+    2.2. Базовый функционал Сервиса (индивидуальный график вакцинации, информация о вакцинах, рекомендации по реакциям после прививки) предоставляется бесплатно, в ознакомительных целях.</p>
+
+    <p><b>3. Стоимость и порядок оплаты</b><br>
+    3.1. Стоимость разовой проверки указана на странице оплаты Сервиса.<br>
+    3.2. Оплата производится безналичным переводом через платёжную систему Kaspi по реквизитам, указанным Исполнителем.<br>
+    3.3. После оплаты Исполнитель направляет Клиенту персональный код доступа на одну проверку через Instagram-директ.<br>
+    3.4. Код действует один раз; для новой проверки требуется новая оплата и новый код.</p>
+
+    <p><b>4. Права и обязанности сторон</b><br>
+    4.1. Исполнитель обязуется обеспечить работоспособность Сервиса и предоставить доступ к оплаченному функционалу.<br>
+    4.2. Клиент обязуется использовать код доступа лично и не передавать его третьим лицам.<br>
+    4.3. Исполнитель вправе отказать в повторной выдаче доступа при выявлении факта передачи кода третьим лицам.</p>
+
+    <p><b>5. Отказ от ответственности</b><br>
+    5.1. Сервис носит информационно-справочный характер и не является медицинской организацией, не заменяет очную консультацию врача и не выдаёт медицинские заключения.<br>
+    5.2. Индивидуальный график прививок формируется на основании сроков, установленных Постановлением Правительства Республики Казахстан от 24 сентября 2020 года № 612 (с изменениями), с учётом Санитарных правил, утверждённых приказом Министра здравоохранения Республики Казахстан от 21 сентября 2023 года № 150, и носит справочный характер.<br>
+    5.3. Решение о вакцинации, включая сроки, противопоказания и медицинские отводы, принимается исключительно лечащим врачом на очном приёме.<br>
+    5.4. Исполнитель не несёт ответственности за решения, принятые Клиентом без консультации с врачом.</p>
+
+    <p><b>6. Персональные данные</b><br>
+    6.1. Клиент передаёт и хранит в Сервисе данные о ребёнке (включая данные о здоровье) добровольно и самостоятельно.<br>
+    6.2. Исполнитель обязуется не передавать данные третьим лицам, за исключением случаев, предусмотренных законодательством Республики Казахстан о персональных данных.</p>
+
+    <p><b>7. Возврат средств</b><br>
+    7.1. Возврат оплаты возможен до момента активации кода доступа.<br>
+    7.2. Для возврата Клиент обращается в директ Instagram Сервиса.</p>
+
+    <p><b>8. Реквизиты Исполнителя</b><br>
+    [ФИО или наименование ИП] · ИИН/БИН: [———] · Instagram: [———] · Контактный телефон: [———]</p>
+
+    <p style="color:#9B92BE; font-size:11.5px; margin-top:14px;">Документ является типовым шаблоном и не заменяет консультацию юриста.</p>
+  </div>
+</div>
+
+<script>
+const VALID_CODES = ["RASTEM-0001"];
+
+const SCHEDULE = [
+  {id:"bcg",group:"1–4 день жизни",name:"БЦЖ (туберкулёз)",age:0.1,note:"в роддоме"},
+  {id:"hepb1",group:"1–4 день жизни",name:"Гепатит B (ВГВ), 1-я доза",age:0.1,note:"в роддоме"},
+  {id:"penta1",group:"2 месяца",name:"АбКДС + Хиб + ВГВ + ИПВ (комбинированная)",age:2,note:"коклюш, дифтерия, столбняк, гемофильная инфекция b, гепатит B, полиомиелит"},
+  {id:"pneumo1",group:"2 месяца",name:"Пневмококковая инфекция (ПНВ), 1-я доза",age:2,note:""},
+  {id:"penta2",group:"3 месяца",name:"АбКДС + Хиб + ИПВ (без ВГВ)",age:3,note:"коклюш, дифтерия, столбняк, гемофильная инфекция b, полиомиелит"},
+  {id:"penta3",group:"4 месяца",name:"АбКДС + Хиб + ВГВ + ИПВ (повтор)",age:4,note:"как в 2 месяца"},
+  {id:"pneumo2",group:"4 месяца",name:"Пневмококковая инфекция (ПНВ), 2-я доза",age:4,note:""},
+  {id:"mmr1",group:"12–15 месяцев",name:"Корь, краснуха, паротит (ККП)",age:12,note:""},
+  {id:"pneumo3",group:"12–15 месяцев",name:"Пневмококковая инфекция (ПНВ), 3-я доза",age:12,note:""},
+  {id:"opv1",group:"12–15 месяцев",name:"Полиомиелит (ОПВ, капли)",age:12,note:""},
+  {id:"penta4",group:"18 месяцев",name:"АбКДС + Хиб + ИПВ (ревакцинация)",age:18,note:"как в 3 месяца"},
+  {id:"hepa1",group:"2 года",name:"Гепатит A (ВГА), 1-я доза",age:24,note:""},
+  {id:"hepa2",group:"2,5 года",name:"Гепатит A (ВГА), 2-я доза",age:30,note:""},
+  {id:"dtpR",group:"6 лет (1 класс)",name:"АбКДС — ревакцинация",age:72,note:""},
+  {id:"mmrR",group:"6 лет (1 класс)",name:"Корь, краснуха, паротит — ревакцинация",age:72,note:""},
+  {id:"hpv1",group:"11 лет",name:"Вирус папилломы человека (ВПЧ), 1-я доза",age:132,note:"только девочки, по согласию родителей"},
+  {id:"hpv2",group:"11,5 лет",name:"Вирус папилломы человека (ВПЧ), 2-я доза",age:138,note:"только девочки, через 6 месяцев после 1-й дозы"},
+  {id:"tdR16",group:"16 лет",name:"АДС-М (дифтерия, столбняк)",age:192,note:"далее повторять каждые 10 лет"},
+];
+
+const AFTER_SHOT = [
+  {q:"Повышение температуры", a:"Небольшое повышение в первые 1–2 суток — ожидаемо. Жаропонижающее на основе парацетамола/ибупрофена в возрастной дозировке по инструкции, лёгкая одежда, больше питья.",
+   danger:"К врачу/скорой: температура выше 39–40°C не снижается, держится дольше 2 суток, ребёнок вялый и отказывается пить."},
+  {q:"Покраснение и припухлость в месте укола", a:"До 2–3 см — норма, проходит за 2–3 дня. Прохладный компресс, не растирать и не греть.",
+   danger:"К врачу: припухлость больше 5 см, нарастает на 3-й день, сильная боль, гной, красная полоса от места укола."},
+  {q:"Плач, беспокойство, сонливость", a:"Возможны в течение суток — это ожидаемо.",
+   danger:"Срочно: пронзительный плач дольше 3 часов, ребёнка трудно разбудить, судороги."},
+  {q:"Признаки аллергии", a:"Обычно в первые минуты–часы, поэтому 20–30 минут после укола лучше побыть в клинике.",
+   danger:"Скорая немедленно: сыпь по телу, отёк лица/губ, затруднённое дыхание, резкая бледность, потеря сознания."},
+];
+
+const WFA_BOYS=[[0.3487,3.3464,0.14602],[0.2297,4.4709,0.13395],[0.197,5.5675,0.12385],[0.1738,6.3762,0.11727],[0.1553,7.0023,0.11316],[0.1395,7.5105,0.1108],[0.1257,7.934,0.10958],[0.1134,8.297,0.10902],[0.1021,8.6151,0.10882],[0.0917,8.9014,0.10881],[0.082,9.1649,0.10891],[0.073,9.4122,0.10906],[0.0644,9.6479,0.10925],[0.0563,9.8749,0.10949],[0.0487,10.0953,0.10976],[0.0413,10.3108,0.11007],[0.0343,10.5228,0.11041],[0.0275,10.7319,0.11079],[0.0211,10.9385,0.11119],[0.0148,11.143,0.11164],[0.0087,11.3462,0.11211],[0.0029,11.5486,0.11261],[-0.0028,11.7504,0.11314],[-0.0083,11.9514,0.11369],[-0.0137,12.1515,0.11426],[-0.0189,12.3502,0.11485],[-0.024,12.5466,0.11544],[-0.0289,12.7401,0.11604],[-0.0337,12.9303,0.11664],[-0.0385,13.1169,0.11723],[-0.0431,13.3,0.11781],[-0.0476,13.4798,0.11839],[-0.052,13.6567,0.11896],[-0.0564,13.8309,0.11953],[-0.0606,14.0031,0.12008],[-0.0648,14.1736,0.12062],[-0.0689,14.3429,0.12116],[-0.0729,14.5113,0.12168],[-0.0769,14.6791,0.1222],[-0.0808,14.8466,0.12271],[-0.0846,15.014,0.12322],[-0.0883,15.1813,0.12373],[-0.092,15.3486,0.12425],[-0.0957,15.5158,0.12478],[-0.0993,15.6828,0.12531],[-0.1028,15.8497,0.12586],[-0.1063,16.0163,0.12643],[-0.1097,16.1827,0.127],[-0.1131,16.3489,0.12759],[-0.1165,16.515,0.12819],[-0.1198,16.6811,0.1288],[-0.123,16.8471,0.12943],[-0.1262,17.0132,0.13005],[-0.1294,17.1792,0.13069],[-0.1325,17.3452,0.13133],[-0.1356,17.5111,0.13197],[-0.1387,17.6768,0.13261],[-0.1417,17.8422,0.13325],[-0.1447,18.0073,0.13389],[-0.1477,18.1722,0.13453],[-0.1506,18.3366,0.13517]];
+const WFA_GIRLS=[[0.3809,3.2322,0.14171],[0.1714,4.1873,0.13724],[0.0962,5.1282,0.13],[0.0402,5.8458,0.12619],[-0.005,6.4237,0.12402],[-0.043,6.8985,0.12274],[-0.0756,7.297,0.12204],[-0.1039,7.6422,0.12178],[-0.1288,7.9487,0.12181],[-0.1507,8.2254,0.12199],[-0.17,8.48,0.12223],[-0.1872,8.7192,0.12247],[-0.2024,8.9481,0.12268],[-0.2158,9.1699,0.12283],[-0.2278,9.387,0.12294],[-0.2384,9.6008,0.12299],[-0.2478,9.8124,0.12303],[-0.2562,10.0226,0.12306],[-0.2637,10.2315,0.12309],[-0.2703,10.4393,0.12315],[-0.2762,10.6464,0.12323],[-0.2815,10.8534,0.12335],[-0.2862,11.0608,0.1235],[-0.2903,11.2688,0.12369],[-0.2941,11.4775,0.1239],[-0.2975,11.6864,0.12414],[-0.3005,11.8947,0.12441],[-0.3032,12.1015,0.12472],[-0.3057,12.3059,0.12506],[-0.308,12.5073,0.12545],[-0.3101,12.7055,0.12587],[-0.312,12.9006,0.12633],[-0.3138,13.093,0.12683],[-0.3155,13.2837,0.12737],[-0.3171,13.4731,0.12794],[-0.3186,13.6618,0.12855],[-0.3201,13.8503,0.12919],[-0.3216,14.0385,0.12988],[-0.323,14.2265,0.13059],[-0.3243,14.414,0.13135],[-0.3257,14.601,0.13213],[-0.327,14.7873,0.13293],[-0.3283,14.9727,0.13376],[-0.3296,15.1573,0.1346],[-0.3309,15.341,0.13545],[-0.3322,15.524,0.1363],[-0.3335,15.7064,0.13716],[-0.3348,15.8882,0.138],[-0.3361,16.0697,0.13884],[-0.3374,16.2511,0.13968],[-0.3387,16.4322,0.14051],[-0.34,16.6133,0.14132],[-0.3414,16.7942,0.14213],[-0.3427,16.9748,0.14293],[-0.344,17.1551,0.14371],[-0.3453,17.3347,0.14448],[-0.3466,17.5136,0.14525],[-0.3479,17.6916,0.146],[-0.3492,17.8686,0.14675],[-0.3505,18.0445,0.14748],[-0.3518,18.2193,0.14821]];
+const HLFA_BOYS=[[1,49.9,0.03808],[1,54.7,0.03565],[1,58.4,0.03425],[1,61.4,0.03339],[1,63.9,0.03286],[1,65.9,0.03187],[1,67.6,0.0318],[1,69.2,0.03107],[1,70.6,0.03116],[1,72,0.03125],[1,73.3,0.03138],[1,74.5,0.03154],[1,75.7,0.03104],[1,76.9,0.03121],[1,78,0.03141],[1,79.1,0.03224],[1,80.2,0.03242],[1,81.2,0.03264],[1,82.3,0.03281],[1,83.2,0.03305],[1,84.2,0.03325],[1,85.1,0.03349],[1,86,0.0343],[1,86.9,0.03452],[1,87.1161,0.03507],[1,87.972,0.03542],[1,88.8065,0.03576],[1,89.6197,0.0361],[1,90.412,0.03642],[1,91.1828,0.03674],[1,91.9327,0.03704],[1,92.6631,0.03733],[1,93.3753,0.03761],[1,94.0711,0.03787],[1,94.7532,0.03812],[1,95.4236,0.03836],[1,96.0835,0.03858],[1,96.7337,0.03879],[1,97.3749,0.039],[1,98.0073,0.03919],[1,98.631,0.03937],[1,99.2459,0.03954],[1,99.8515,0.03971],[1,100.4485,0.03986],[1,101.0374,0.04002],[1,101.6186,0.04016],[1,102.1933,0.04031],[1,102.7625,0.04045],[1,103.3273,0.04059],[1,103.8886,0.04073],[1,104.4473,0.04086],[1,105.0041,0.041],[1,105.5596,0.04113],[1,106.1138,0.04126],[1,106.6668,0.04139],[1,107.2188,0.04152],[1,107.7697,0.04165],[1,108.3198,0.04177],[1,108.8689,0.0419],[1,109.417,0.04202],[1,109.9638,0.04214]];
+const HLFA_GIRLS=[[1,49.1477,0.0379],[1,53.6872,0.0364],[1,57.0673,0.03568],[1,59.8029,0.0352],[1,62.0899,0.03486],[1,64.0301,0.03463],[1,65.7311,0.03448],[1,67.2873,0.03441],[1,68.7498,0.0344],[1,70.1435,0.03444],[1,71.4818,0.03452],[1,72.771,0.03464],[1,74.015,0.03479],[1,75.2176,0.03496],[1,76.3817,0.03514],[1,77.5099,0.03534],[1,78.6055,0.03555],[1,79.671,0.03576],[1,80.7079,0.03598],[1,81.7182,0.0362],[1,82.7036,0.03643],[1,83.6654,0.03666],[1,84.604,0.03688],[1,85.5202,0.03711],[1,85.7153,0.03764],[1,86.5904,0.03786],[1,87.4462,0.03808],[1,88.283,0.0383],[1,89.1004,0.03851],[1,89.8991,0.03872],[1,90.6797,0.03893],[1,91.443,0.03913],[1,92.1906,0.03933],[1,92.9239,0.03952],[1,93.6444,0.03971],[1,94.3533,0.03989],[1,95.0515,0.04006],[1,95.7399,0.04024],[1,96.4187,0.04041],[1,97.0885,0.04057],[1,97.7493,0.04073],[1,98.4015,0.04089],[1,99.0448,0.04105],[1,99.6795,0.0412],[1,100.3058,0.04135],[1,100.9238,0.0415],[1,101.5337,0.04164],[1,102.136,0.04179],[1,102.7312,0.04193],[1,103.3197,0.04206],[1,103.9021,0.0422],[1,104.4786,0.04233],[1,105.0494,0.04246],[1,105.6148,0.04259],[1,106.1748,0.04272],[1,106.7295,0.04285],[1,107.2788,0.04298],[1,107.8227,0.0431],[1,108.3613,0.04322],[1,108.8948,0.04334],[1,109.4233,0.04347]];
+
+function zFromLMS(x, ageM, table){
+  const idx = Math.min(60, Math.max(0, Math.round(ageM)));
+  const [L,M,S] = table[idx];
+  if(x==null || isNaN(x)) return null;
+  if(Math.abs(L) < 1e-6) return Math.log(x/M)/S;
+  return (Math.pow(x/M, L) - 1) / (L*S);
+}
+function interpretZ(z){
+  if(z==null) return null;
+  if(z < -3) return {label:"значительно ниже нормы", color:"#D9503F"};
+  if(z < -2) return {label:"ниже нормы", color:"#DB8B36"};
+  if(z <= 2) return {label:"в пределах нормы", color:"#34C77B"};
+  if(z <= 3) return {label:"выше нормы", color:"#DB8B36"};
+  return {label:"значительно выше нормы", color:"#D9503F"};
+}
+function monthsBetween(birth, today){ return (today-birth)/(1000*60*60*24*30.4375); }
+
+function loadChildren(){ try{ return JSON.parse(localStorage.getItem('rw_children')||'[]'); }catch(e){ return []; } }
+function saveChildren(list){ localStorage.setItem('rw_children', JSON.stringify(list)); }
+function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+
+let children = loadChildren();
+let activeId = children.length ? children[0].id : null;
+let currentTab = 'calendar';
+let draftSex = 'boy';
+
+const AVATAR_COLORS = ["#FF6F91","#4EA8DE","#34C77B","#B876E0","#DB8B36","#3AC0C0"];
+
+function toggleAddChild(){
+  const f = document.getElementById('addChildForm');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+function setDraftSex(v){
+  draftSex = v;
+  document.getElementById('sexBoyBtn').style.background = v==='boy' ? '#FFEDE2' : '#fff';
+  document.getElementById('sexGirlBtn').style.background = v==='girl' ? '#FFEDE2' : '#fff';
+}
+function saveNewChild(){
+  const name = document.getElementById('newName').value.trim();
+  const birth = document.getElementById('newBirth').value;
+  if(!name || !birth) return;
+  const child = { id: uid(), name, birthDate: birth, sex: draftSex, checked: {}, growth: [] };
+  children.push(child);
+  saveChildren(children);
+  activeId = child.id;
+  document.getElementById('newName').value=''; document.getElementById('newBirth').value='';
+  toggleAddChild();
+  render();
+}
+function removeChild(id){
+  if(!confirm('Удалить карту этого ребёнка? Это необратимо.')) return;
+  children = children.filter(c=>c.id!==id);
+  saveChildren(children);
+  if(activeId===id) activeId = children.length ? children[0].id : null;
+  render();
+}
+function getActive(){ return children.find(c=>c.id===activeId); }
+
+function setTab(t){ currentTab = t; render(); }
+
+function usedCodes(){ try{ return JSON.parse(localStorage.getItem('rw_used_codes')||'[]'); }catch(e){ return []; } }
+function markCodeUsed(code){ const u = usedCodes(); u.push(code); localStorage.setItem('rw_used_codes', JSON.stringify(u)); }
+function hasOneTimeAccess(){ return localStorage.getItem('rw_unlocked_once') === '1'; }
+function consumeAccess(){ localStorage.removeItem('rw_unlocked_once'); }
+
+function tryUnlock(){
+  const code = document.getElementById('accessCodeInput').value.trim();
+  const msg = document.getElementById('unlockMsg');
+  if(usedCodes().includes(code)){
+    msg.style.color = '#D9503F';
+    msg.textContent = 'Этот код уже использован. Для новой проверки нужен новый код после новой оплаты.';
+    return;
+  }
+  if(VALID_CODES.includes(code)){
+    localStorage.setItem('rw_unlocked_once','1');
+    markCodeUsed(code);
+    msg.style.color = '#219C5B';
+    msg.textContent = 'Код принят! Внесите измерение ниже, чтобы увидеть результат.';
+    setTimeout(render, 400);
+  } else {
+    msg.style.color = '#D9503F';
+    msg.textContent = 'Код не подошёл. Проверьте сообщение в директ или напишите нам.';
+  }
+}
+
+function renderChildSwitcher(){
+  const el = document.getElementById('childSwitcher');
+  el.innerHTML = '';
+  children.forEach((c,i)=>{
+    const pill = document.createElement('div');
+    pill.className = 'child-pill' + (c.id===activeId ? ' active' : '');
+    const color = AVATAR_COLORS[i % AVATAR_COLORS.length];
+    pill.innerHTML = `<span class="avatar" style="background:${color}">${(c.name||'?').slice(0,2).toUpperCase()}</span><span style="font-weight:700; font-size:13.5px;">${c.name}</span>`;
+    pill.onclick = ()=>{ activeId=c.id; render(); };
+    el.appendChild(pill);
+    if(c.id===activeId){
+      const del = document.createElement('button');
+      del.textContent = '✕'; del.title='Удалить';
+      del.style.cssText='background:none;border:none;color:#B7A9D6;font-size:14px;padding:4px;';
+      del.onclick = (e)=>{ e.stopPropagation(); removeChild(c.id); };
+      el.appendChild(del);
+    }
+  });
+}
+
+function addMonths(date, months){ return new Date(date.getTime() + months*30.4375*24*3600*1000); }
+function fmtDate(d){
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  return `${dd}.${mm}.${d.getFullYear()}`;
+}
+function renderCalendar(){
+  const c = getActive();
+  const b = new Date(c.birthDate+'T00:00:00');
+  const now = new Date();
+  const ageM = monthsBetween(b, now);
+  const years = Math.floor(ageM/12), months = Math.round(ageM%12);
+  document.getElementById('calChildName').textContent = c.name;
+  document.getElementById('calAge').textContent = 'возраст: ' + (years===0 ? months+' мес.' : years+' г. '+months+' мес.');
+
+  const groups = {};
+  SCHEDULE.forEach(item=>{
+    const checkedDate = c.checked[item.id] || null;
+    const dueDate = addMonths(b, item.age);
+    let status;
+    if(checkedDate) status='done';
+    else {
+      const diffDays = (dueDate - now)/(1000*60*60*24);
+      status = diffDays < -45 ? 'overdue' : (diffDays <= 15 ? 'due' : 'upcoming');
+    }
+    if(!groups[item.group]) groups[item.group]=[];
+    groups[item.group].push({...item, checkedDate, dueDate, status});
+  });
+  const META = {
+    done:{label:'Сделано', color:'#219C5B', bg:'#E5F9EE'},
+    overdue:{label:'Просрочено', color:'#D9503F', bg:'#FFEBE6'},
+    due:{label:'Пора делать', color:'#B4720F', bg:'#FFF3DC'},
+    upcoming:{label:'Ещё рано', color:'#6B5F91', bg:'#F0EEFC'},
+  };
+  let html = '';
+  Object.entries(groups).forEach(([group, items])=>{
+    html += `<div class="eyebrow" style="margin:16px 2px 6px;">${group.toUpperCase()}</div><div class="card" style="padding:0;">`;
+    items.forEach(item=>{
+      const m = META[item.status];
+      const rightLabel = item.checkedDate
+        ? `Сделано ${fmtDate(new Date(item.checkedDate+'T00:00:00'))}`
+        : `${m.label} · план ${fmtDate(item.dueDate)}`;
+      html += `<div class="row" style="align-items:flex-start;">
+        <input type="date" value="${item.checkedDate||''}" onchange="setVaccineDate('${item.id}', this.value)"
+          style="width:128px; flex-shrink:0; font-size:12.5px; padding:7px 6px;">
+        <div style="flex:1; min-width:0;">
+          <div style="font-weight:600;font-size:14px;">${item.name}</div>
+          ${item.note?`<div style="font-size:12px;color:#9B92BE;">${item.note}</div>`:''}
+        </div>
+        <span class="badge" style="color:${m.color};background:${m.bg}; white-space:nowrap;">${rightLabel}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  document.getElementById('calendarList').innerHTML = html;
+}
+function setVaccineDate(id, value){
+  const c = getActive();
+  if(value) c.checked[id] = value; else delete c.checked[id];
+  saveChildren(children);
+  renderCalendar();
+}
+
+function renderReactions(){
+  document.getElementById('reactionsList').innerHTML = AFTER_SHOT.map(item=>`
+    <div class="card">
+      <div style="font-weight:800; margin-bottom:6px;">${item.q}</div>
+      <div style="font-size:13.5px; color:#4B4270; line-height:1.55; margin-bottom:10px;">${item.a}</div>
+      <div style="font-size:12.5px; color:#8E3729; background:#FFEBE6; border-radius:10px; padding:8px 12px;"><b>Обратиться за помощью:</b> ${item.danger}</div>
+    </div>`).join('');
+}
+
+function addGrowth(){
+  const c = getActive();
+  const date = document.getElementById('gDate').value;
+  const w = document.getElementById('gWeight').value;
+  const h = document.getElementById('gHeight').value;
+  if(!date || (!w && !h)) return;
+  c.growth.push({ id: uid(), date, weightKg: w?parseFloat(w):null, heightCm: h?parseFloat(h):null });
+  c.growth.sort((a,b)=>a.date.localeCompare(b.date));
+  saveChildren(children);
+  document.getElementById('gWeight').value=''; document.getElementById('gHeight').value='';
+  renderGrowth();
+  consumeAccess();
+}
+function deleteGrowth(id){
+  const c = getActive();
+  c.growth = c.growth.filter(g=>g.id!==id);
+  saveChildren(children);
+  renderGrowth();
+}
+function renderGrowth(){
+  const access = hasOneTimeAccess();
+  document.getElementById('growthPaywall').style.display = access ? 'none' : 'block';
+  document.getElementById('growthContent').style.display = access ? 'block' : 'none';
+  if(!access) return;
+
+  const c = getActive();
+
+  const b = new Date(c.birthDate+'T00:00:00');
+  const wfa = c.sex==='girl' ? WFA_GIRLS : WFA_BOYS;
+  const hlfa = c.sex==='girl' ? HLFA_GIRLS : HLFA_BOYS;
+  const withZ = c.growth.map(g=>{
+    const d = new Date(g.date+'T00:00:00');
+    const ageM = monthsBetween(b, d);
+    return { ...g, weightZ: g.weightKg!=null?zFromLMS(g.weightKg, ageM, wfa):null, heightZ: g.heightCm!=null?zFromLMS(g.heightCm, ageM, hlfa):null };
+  });
+
+  document.getElementById('growthList').innerHTML = withZ.map((g,i)=>{
+    const wI = interpretZ(g.weightZ), hI = interpretZ(g.heightZ);
+    return `<div class="row" style="flex-direction:column; align-items:stretch; gap:6px;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span style="font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:#6B5F91; width:90px;">${g.date}</span>
+        <span style="flex:1; font-size:13px;">${g.weightKg!=null?`Вес: ${g.weightKg} кг &nbsp; `:''}${g.heightCm!=null?`Рост: ${g.heightCm} см`:''}</span>
+        <button onclick="deleteGrowth('${g.id}')" style="background:none;border:none;color:#D9503F;font-size:12px;font-weight:700;">Удалить</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        ${wI?`<span class="badge" style="color:${wI.color};background:${wI.color}18;">вес: SDS ${g.weightZ.toFixed(2)} — ${wI.label}</span>`:''}
+        ${hI?`<span class="badge" style="color:${hI.color};background:${hI.color}18;">рост: SDS ${g.heightZ.toFixed(2)} — ${hI.label}</span>`:''}
+      </div>
+    </div>`;
+  }).join('') || '<div style="padding:20px; text-align:center; color:#9B92BE;">Пока нет измерений</div>';
+
+  drawCorridorChart('chartWeight', wfa, c.growth, b, 'weightKg', 'кг');
+  drawCorridorChart('chartHeight', hlfa, c.growth, b, 'heightCm', 'см');
+}
+function curveValue(z, L, M, S){
+  if(Math.abs(L) < 1e-6) return M*Math.exp(S*z);
+  return M*Math.pow(1 + L*S*z, 1/L);
+}
+function drawCorridorChart(svgId, table, growth, birthDate, key, unit){
+  const svg = document.getElementById(svgId);
+  const W=700,H=230,padL=38,padR=12,padT=14,padB=26;
+  const plotW = W-padL-padR, plotH = H-padT-padB;
+
+  const points = growth
+    .map(g=>({ date:g.date, value:g[key], ageM: monthsBetween(birthDate, new Date(g.date+'T00:00:00')) }))
+    .filter(p=>p.value!=null);
+
+  const maxAgeInData = points.length ? Math.max(...points.map(p=>p.ageM)) : 0;
+  const xMax = Math.max(60, Math.ceil(maxAgeInData/6)*6);
+  const xForAge = a => padL + (a/xMax)*plotW;
+
+  const ZLEVELS = [-3,-2,-1,0,1,2,3];
+  const COLORS = { '-3':'#3A2E5C', '-2':'#D9503F', '-1':'#DB8B36', '0':'#34C77B', '1':'#DB8B36', '2':'#D9503F', '3':'#3A2E5C' };
+
+  const monthsCount = Math.min(xMax, table.length-1);
+  const curves = {};
+  ZLEVELS.forEach(z=>{
+    curves[z] = [];
+    for(let m=0;m<=monthsCount;m++){
+      const [L,M,S] = table[m];
+      curves[z].push({ m, v: curveValue(z,L,M,S) });
+    }
+  });
+
+  const allVals = ZLEVELS.flatMap(z=>curves[z].map(p=>p.v)).concat(points.map(p=>p.value));
+  let yMin = Math.min(...allVals), yMax = Math.max(...allVals);
+  const pad = (yMax-yMin)*0.06 || 1;
+  yMin -= pad; yMax += pad;
+  const yForVal = v => padT + plotH - ((v-yMin)/(yMax-yMin))*plotH;
+
+  let s = '';
+  for(let i=0;i<=4;i++){
+    const v = yMin + (yMax-yMin)*i/4;
+    const y = yForVal(v);
+    s += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#F0F0F7" stroke-width="1"/>`;
+    s += `<text x="2" y="${y+3}" font-size="9" fill="#B7A9D6" font-family="IBM Plex Mono, monospace">${v.toFixed(0)}</text>`;
+  }
+
+  ZLEVELS.forEach(z=>{
+    const isMedian = z===0;
+    const pts = curves[z].map(p=>[xForAge(p.m), yForVal(p.v)]);
+    const path = pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+    s += `<path d="${path}" fill="none" stroke="${COLORS[z]}" stroke-width="${isMedian?2.2:1.3}" stroke-dasharray="${isMedian?'0':'4,3'}" opacity="${isMedian?1:0.75}"/>`;
+    const last = pts[pts.length-1];
+    s += `<text x="${last[0]+4}" y="${last[1]+3}" font-size="9" fill="${COLORS[z]}" font-weight="700" font-family="IBM Plex Mono, monospace">${z>0?'+'+z:z}</text>`;
+  });
+
+  const step = xMax<=24 ? 3 : (xMax<=60 ? 6 : 12);
+  for(let m=0;m<=xMax;m+=step){
+    const x = xForAge(m);
+    s += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="#F5F3FE" stroke-width="1"/>`;
+    const label = m<12 ? m+'м' : (m%12===0 ? (m/12)+'г' : (m/12).toFixed(1)+'г');
+    s += `<text x="${x}" y="${H-8}" font-size="9" fill="#9B92BE" text-anchor="middle" font-family="IBM Plex Mono, monospace">${label}</text>`;
+  }
+
+  points.forEach(p=>{
+    const x = xForAge(p.ageM), y = yForVal(p.value);
+    s += `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" stroke="#FF6F91" stroke-width="3"/>`;
+  });
+  if(points.length){
+    const last = points[points.length-1];
+    s += `<text x="${xForAge(last.ageM)}" y="${yForVal(last.value)-11}" font-size="10.5" fill="#D9506E" font-weight="800" text-anchor="middle" font-family="Nunito">${last.value} ${unit}</text>`;
+  }
+
+  svg.innerHTML = s;
+}
+
+function render(){
+  renderChildSwitcher();
+  const has = children.length>0 && activeId;
+  document.getElementById('appBody').style.display = has ? 'block' : 'none';
+  document.getElementById('noChildMsg').style.display = has ? 'none' : 'block';
+  if(!has) return;
+
+  document.querySelectorAll('.tab').forEach(t=> t.classList.toggle('active', t.dataset.tab===currentTab));
+  document.getElementById('tab-calendar').style.display = currentTab==='calendar' ? 'block':'none';
+  document.getElementById('tab-reactions').style.display = currentTab==='reactions' ? 'block':'none';
+  document.getElementById('tab-growth').style.display = currentTab==='growth' ? 'block':'none';
+
+  if(currentTab==='calendar') renderCalendar();
+  if(currentTab==='reactions') renderReactions();
+  if(currentTab==='growth') renderGrowth();
+}
+
+function toggleOferta(){
+  const el = document.getElementById('ofertaSection');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  if(el.style.display==='block') el.scrollIntoView({behavior:'smooth'});
+}
+
+setDraftSex('boy');
+render();
+</script>
+</body>
+</html>
